@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="media/icon.png" width="96" height="96" alt="Retype icon">
   <h1>Retype</h1>
   <p><strong>Retype AI-generated code by hand.</strong><br>Build understanding, one keystroke at a time.</p>
   <p>
@@ -11,6 +12,8 @@
 Retype turns a code snippet into a typing arena inside VS Code. Copy code from an AI chat, or select it in an editor, then type it yourself while Retype tracks speed, accuracy, errors, and your daily streak.
 
 No account. No server. No telemetry.
+
+![Retype typing arena](media/arena-dark.png)
 
 ## Why
 
@@ -30,16 +33,18 @@ It is deliberately lenient. Retype is a practice tool, not an exam.
 - **Blocked paste and drop** — the arena refuses pasted or dragged text so the session stays honest.
 - **Local history and streaks** — completed sessions are stored in VS Code `globalState`.
 - **Stats dashboard** — current and longest streak, best and average speed, total time, a 14-day activity chart, and the latest 20 sessions.
-- **Local backup** — export your history and streak as a versioned JSON file. No cloud involved.
+- **Local backup and restore** — export your history and streak as a versioned JSON file, and import it again later. No cloud involved.
 - **Theme-aware code** — locally bundled highlight.js, `--vscode-*` theme variables, the editor font, and a strict nonce-based CSP.
 - **Offline by design** — no network requests, no CDN, no analytics.
+
+![Retype stats dashboard](media/stats-dark.png)
 
 ## Quick start
 
 ### Install the packaged extension
 
 ```bash
-code --install-extension retype-0.1.0.vsix
+code --install-extension retype-0.2.0.vsix
 ```
 
 You can also open the Extensions view, choose **…** → **Install from VSIX…**, and select the file.
@@ -51,7 +56,7 @@ You can also open the Extensions view, choose **…** → **Install from VSIX…
 3. Or select code in an editor, right-click, and choose **Retype: Start from Selection**.
 4. Type the snippet. Mistakes are marked but do not stop you.
 5. Finish the last character to see your result. Use **Save as file** to save the clean target code, or **Try again** to repeat it.
-6. Run **Retype: Show Stats** to review your history and streak, or **Retype: Export History** to save a JSON backup.
+6. Run **Retype: Show Stats** to review your history and streak, **Retype: Export History** to save a JSON backup, or **Retype: Import History** to restore one.
 
 ### Keyboard and behavior
 
@@ -104,6 +109,7 @@ Completed sessions are saved in VS Code's extension `globalState`:
 - The activity chart covers the **last 14 calendar days**.
 - Streaks use the local calendar day of completion. A streak stays active if your last session was today or yesterday.
 - **Save as file** writes the clean target code, not the possibly incorrect buffer you typed.
+- **Retype: Export History** writes a versioned JSON backup. **Retype: Import History** merges it back, skipping duplicate ids and recomputing the streak from the merged sessions.
 
 There is no login, cloud sync, backend, or telemetry. Uninstalling the extension removes its local state with the extension host's storage.
 
@@ -148,7 +154,7 @@ media/          Icon and screenshots
 npm run package
 ```
 
-This runs the build and then `vsce package --allow-missing-repository`, producing `retype-0.1.0.vsix`. Update `publisher` in `package.json` and create a Marketplace publisher before publishing publicly.
+This runs the build and then `vsce package --allow-missing-repository`, producing `retype-0.2.0.vsix`. Update `publisher` in `package.json` and create a Marketplace publisher before publishing publicly.
 
 ## Demo GIF placeholder
 
@@ -162,7 +168,7 @@ The `media/` folder also contains reference captures: `arena-dark.png`, `result-
 - Only the first complete markdown fence is used; surrounding prose is ignored.
 - The target never keeps a trailing newline or blank lines at its edges.
 - Syntax highlighting uses the common highlight.js bundle plus a small set of extra grammars. Languages outside that set fall back to plain text.
-- History is local to the current VS Code profile/workspace storage and capped at 500 sessions. Use **Retype: Export History** for a manual JSON backup; import is not implemented yet.
+- History is local to the current VS Code profile/workspace storage and capped at 500 sessions. Use **Retype: Export History** / **Retype: Import History** for manual JSON backup and restore.
 - The publisher id `retype-dev` is a placeholder for local packaging.
 - All UI copy is in English.
 

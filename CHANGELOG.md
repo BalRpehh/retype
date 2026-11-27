@@ -2,11 +2,21 @@
 
 All notable changes to Retype are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-11-27
+
+### Added
+
+- `Retype: Export History` command that writes a versioned JSON backup of sessions and streaks.
+- `Retype: Import History` command that validates, merges, and restores a backup, skipping duplicate ids and recomputing the streak.
+- GitHub Actions workflow to build, test, package, and upload the VSIX artifact.
+- Repository, issues, and homepage metadata in `package.json`, with reference images restored in the README for Marketplace listings.
+- Unit tests for language aliases, display names, file extensions, history export snapshots, backup parsing, and merge behavior.
 
 ### Changed
 
 - Use the common highlight.js bundle plus a small set of extra grammars, reducing the arena script from ~1.05 MB to ~186 KB.
+- Unused reference screenshots are excluded from the packaged VSIX, keeping it around 97 KB.
+- Bumped extension version to 0.2.0; VSIX artifact renamed accordingly.
 
 ### Fixed
 
@@ -14,16 +24,6 @@ All notable changes to Retype are documented here. The format follows [Keep a Ch
 - Clipboard read failures show a friendly error message instead of throwing.
 - Language hints such as `{ .python }` normalize correctly.
 - VS Code language ids `javascriptreact`, `typescriptreact`, `shellscript`, and `objective-cpp` map to their highlight.js languages.
-
-### Added
-
-- `Retype: Export History` command that writes a versioned JSON backup of sessions and streaks.
-- GitHub Actions workflow to build, test, package, and upload the VSIX artifact.
-- Unit tests for language aliases, display names, file extensions, and history export snapshots.
-
-### Changed
-
-- Unused reference screenshots are excluded from the packaged VSIX to keep it small.
 
 ## [0.1.0] - 2026-11-27
 

@@ -4,6 +4,8 @@ import {
   buildHistoryExport,
   buildStatsViewModel,
   dayKeyOffset,
+  mergeHistoryExports,
+  parseHistoryExport,
   shiftDayKey,
   toDayKey,
   updateStreak,
@@ -157,5 +159,90 @@ describe("buildHistoryExport", () => {
 
     expect(history[0]!.wpm).toBe(40);
     expect(streak.current).toBe(2);
+  });
+});
+
+describe("backup parsing and merging", () => {
+  it("parses and sanitizes a valid export", () => {
+    const exported = buildHistoryExport(
+      [session({ id: "a", accuracy: 140, skippedChars: -3 })],
+      { current: 1, longest: 2, lastDay: "2026-11-27" },
+      new Date("2026-11-27T09:00:00.000Z"),
+    );
+
+    const parsed = parseHistoryExport(JSON.stringify(exported));
+
+    expect(parsed).not.toBeNull();
+    expect(parsed!.history[0]!.accuracy).toBe(100);
+    expect(parsed!.history[0]!.skippedChars).toBe(0);
+    expect(parsed!.streak).toEqual({
+      current: 1,
+      longest: 2,
+      lastDay: "2026-11-27",
+    });
+  });
+
+  it("rejects invalid or foreign files", () => {
+    expect(parseHistoryExport("not json")).toBeNull();
+    expect(
+      parseHistoryExport(
+        JSON.stringify({
+          format: "other-tool",
+          version: 1,
+          history: [],
+          streak: emptyStreak,
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseHistoryExport(
+        JSON.stringify({
+          format: "retype-history",
+          version: 2,
+          history: [],
+          streak: emptyStreak,
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("dedupes by id, keeps the newest record, and recomputes the streak", () => {
+    const current = buildHistoryExport(
+      [
+        session({
+          id: "a",
+          completedAt: "2026-11-27T10:00:00.000Z",
+          day: "2026-11-27",
+          wpm: 40,
+        }),
+      ],
+      emptyStreak,
+    );
+    const imported = buildHistoryExport(
+      [
+        session({
+          id: "a",
+          completedAt: "2026-11-27T11:00:00.000Z",
+          day: "2026-11-27",
+          wpm: 99,
+        }),
+        session({
+          id: "b",
+          completedAt: "2026-11-26T10:00:00.000Z",
+          day: "2026-11-26",
+        }),
+      ],
+      { current: 99, longest: 99, lastDay: "2020-01-01" },
+    );
+
+    const merged = mergeHistoryExports(current, imported);
+
+    expect(merged.history.map((record) => record.id)).toEqual(["a", "b"]);
+    expect(merged.history[0]!.wpm).toBe(99);
+    expect(merged.streak).toEqual({
+      current: 2,
+      longest: 2,
+      lastDay: "2026-11-27",
+    });
   });
 });

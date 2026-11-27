@@ -3,6 +3,10 @@ import * as vscode from "vscode";
 import {
   buildHistoryExport,
   buildStatsViewModel,
+  isSessionRecord,
+  mergeHistoryExports,
+  parseHistoryExport,
+  sanitizeSessionRecord,
   sessionDay,
   updateStreak,
   type SessionRecord,
@@ -21,24 +25,6 @@ function asFiniteNumber(value: unknown, fallback = 0): number {
 
 function asNonNegativeInteger(value: unknown): number {
   return Math.max(0, Math.round(asFiniteNumber(value, 0)));
-}
-
-function isSessionRecord(value: unknown): value is SessionRecord {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-  const record = value as Partial<SessionRecord>;
-  return (
-    typeof record.id === "string" &&
-    typeof record.completedAt === "string" &&
-    typeof record.day === "string" &&
-    (record.language === null || typeof record.language === "string") &&
-    typeof record.wpm === "number" &&
-    typeof record.accuracy === "number" &&
-    typeof record.errors === "number" &&
-    typeof record.durationMs === "number" &&
-    typeof record.characters === "number"
-  );
 }
 
 function readStreak(context: vscode.ExtensionContext): StreakData {
@@ -67,15 +53,7 @@ export function readHistory(context: vscode.ExtensionContext): SessionRecord[] {
 
   return raw
     .filter(isSessionRecord)
-    .map((record) => ({
-      ...record,
-      wpm: Math.max(0, asFiniteNumber(record.wpm)),
-      accuracy: Math.min(100, Math.max(0, asFiniteNumber(record.accuracy))),
-      errors: asNonNegativeInteger(record.errors),
-      durationMs: asNonNegativeInteger(record.durationMs),
-      characters: asNonNegativeInteger(record.characters),
-      skippedChars: asNonNegativeInteger(record.skippedChars),
-    }))
+    .map(sanitizeSessionRecord)
     .sort(
       (a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt),
     )
@@ -123,4 +101,34 @@ export function exportHistory(context: vscode.ExtensionContext): string {
     readStreak(context),
   );
   return `${JSON.stringify(snapshot, null, 2)}\n`;
+}
+
+/**
+ * Imports a backup file by merging it with current data. Returns the merged
+ * counts, or null when the file is not a valid Retype export.
+ */
+export async function importHistory(
+  context: vscode.ExtensionContext,
+  text: string,
+): Promise<{ sessions: number; skipped: number } | null> {
+  const imported = parseHistoryExport(text);
+  if (!imported) {
+    return null;
+  }
+
+  const current = buildHistoryExport(
+    readHistory(context),
+    readStreak(context),
+  );
+  const merged = mergeHistoryExports(current, imported);
+
+  await Promise.all([
+    context.globalState.update(HISTORY_KEY, merged.history),
+    context.globalState.update(STREAK_KEY, merged.streak),
+  ]);
+
+  return {
+    sessions: merged.history.length,
+    skipped: Math.max(0, current.history.length + imported.history.length - merged.history.length),
+  };
 }

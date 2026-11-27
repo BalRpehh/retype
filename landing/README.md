@@ -12,7 +12,7 @@ landing/
   vercel.json         Clean URLs and security headers
   robots.txt
   assets/             Icon, favicon, arena/social image, stats screenshot
-  downloads/          Packaged retype-0.1.0.vsix (served as a download)
+  downloads/          Packaged retype-0.2.0.vsix (served as a download)
   LICENSE.txt         MIT license copy for the footer link
 ```
 
@@ -50,7 +50,7 @@ The page has no build step and no external CDN requests. The animated preview us
 When the extension version changes:
 
 ```powershell
-Copy-Item ..\retype-0.1.0.vsix .\downloads\retype-0.1.0.vsix
+Copy-Item ..\retype-0.2.0.vsix .\downloads\retype-0.2.0.vsix
 ```
 
 Then update the file name and size references in `index.html`, `README.md`, and `package.json` as needed. Do not add build tooling to this directory; it is intentionally static.

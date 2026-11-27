@@ -32,6 +32,56 @@ export interface HistoryExport {
   streak: StreakData;
 }
 
+export function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+export function isSessionRecord(value: unknown): value is SessionRecord {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.id === "string" &&
+    typeof record.completedAt === "string" &&
+    typeof record.day === "string" &&
+    (record.language === null || typeof record.language === "string") &&
+    isFiniteNumber(record.wpm) &&
+    isFiniteNumber(record.accuracy) &&
+    isFiniteNumber(record.errors) &&
+    isFiniteNumber(record.durationMs) &&
+    isFiniteNumber(record.characters) &&
+    (record.skippedChars === undefined || isFiniteNumber(record.skippedChars))
+  );
+}
+
+export function isStreakData(value: unknown): value is StreakData {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const streak = value as Record<string, unknown>;
+  return (
+    isFiniteNumber(streak.current) &&
+    isFiniteNumber(streak.longest) &&
+    (streak.lastDay === null || typeof streak.lastDay === "string")
+  );
+}
+
+export function sanitizeSessionRecord(record: SessionRecord): SessionRecord {
+  return {
+    id: record.id,
+    completedAt: record.completedAt,
+    day: record.day,
+    language: record.language,
+    wpm: Math.max(0, record.wpm),
+    accuracy: Math.min(100, Math.max(0, record.accuracy)),
+    errors: Math.max(0, Math.round(record.errors)),
+    durationMs: Math.max(0, Math.round(record.durationMs)),
+    characters: Math.max(0, Math.round(record.characters)),
+    skippedChars: Math.max(0, Math.round(record.skippedChars ?? 0)),
+  };
+}
+
 export interface StatsViewModel {
   totalSessions: number;
   totalCharacters: number;
@@ -167,6 +217,89 @@ export function buildHistoryExport(
     history: history.map((record) => ({ ...record })),
     streak: { ...streak },
   };
+}
+
+/** Parses and sanitizes an exported JSON file. Returns null if it is unusable. */
+export function parseHistoryExport(text: string): HistoryExport | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+
+  const value = raw as Record<string, unknown>;
+  if (value.format !== "retype-history" || value.version !== 1) {
+    return null;
+  }
+  if (!Array.isArray(value.history) || !value.history.every(isSessionRecord)) {
+    return null;
+  }
+  if (!isStreakData(value.streak)) {
+    return null;
+  }
+
+  const streak = value.streak;
+  return {
+    format: "retype-history",
+    version: 1,
+    exportedAt:
+      typeof value.exportedAt === "string"
+        ? value.exportedAt
+        : new Date().toISOString(),
+    history: value.history.map(sanitizeSessionRecord),
+    streak: {
+      current: Math.max(0, Math.round(streak.current)),
+      longest: Math.max(0, Math.round(streak.longest)),
+      lastDay: streak.lastDay,
+    },
+  };
+}
+
+/**
+ * Merges an imported snapshot into the current one. Duplicate ids keep the
+ * newest record, the result is capped at 500 sessions, and the streak is
+ * recomputed from the merged history instead of trusting the imported value.
+ */
+export function mergeHistoryExports(
+  current: HistoryExport,
+  imported: HistoryExport,
+): { history: SessionRecord[]; streak: StreakData } {
+  const seen = new Set<string>();
+  const history: SessionRecord[] = [];
+
+  const byNewest = [...current.history, ...imported.history].sort(
+    (a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt),
+  );
+
+  for (const record of byNewest) {
+    if (seen.has(record.id)) {
+      continue;
+    }
+    seen.add(record.id);
+    history.push(record);
+  }
+
+  const capped = history.slice(0, 500);
+  const chronological = capped.slice().sort((a, b) => {
+    const timeA = Date.parse(a.completedAt) || 0;
+    const timeB = Date.parse(b.completedAt) || 0;
+    if (timeA !== timeB) {
+      return timeA - timeB;
+    }
+    return a.day.localeCompare(b.day);
+  });
+
+  let streak: StreakData = { current: 0, longest: 0, lastDay: null };
+  for (const record of chronological) {
+    streak = updateStreak(streak, record.day);
+  }
+
+  return { history: capped, streak };
 }
 
 export { DAY_MS };

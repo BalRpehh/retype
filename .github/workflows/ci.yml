@@ -35,5 +35,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: retype-vsix
-          path: retype-0.1.0.vsix
+          path: retype-0.2.0.vsix
           if-no-files-found: error

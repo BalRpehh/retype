@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import { normalizeLanguage } from "../engine/languages";
 import { countCodePoints, preprocessCode } from "../engine/preprocess";
 import { showArena, type ArenaSession } from "./arenaPanel";
-import { exportHistory } from "./storage";
+import { exportHistory, importHistory } from "./storage";
 import { showStatsPanel } from "./statsPanel";
 
 const CONTINUE = "Continue Anyway";
@@ -22,6 +22,9 @@ export function registerCommands(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand("retype.exportHistory", () =>
       exportHistoryToFile(context),
+    ),
+    vscode.commands.registerCommand("retype.importHistory", () =>
+      importHistoryFromFile(context),
     ),
   );
 }
@@ -152,6 +155,49 @@ async function exportHistoryToFile(
   } catch (error) {
     void vscode.window.showErrorMessage(
       `Retype could not export history: ${errorMessage(error)}`,
+    );
+  }
+}
+
+async function importHistoryFromFile(
+  context: vscode.ExtensionContext,
+): Promise<void> {
+  const targets = await vscode.window.showOpenDialog({
+    canSelectFiles: true,
+    canSelectFolders: false,
+    canSelectMany: false,
+    filters: {
+      JSON: ["json"],
+      "All Files": ["*"],
+    },
+    openLabel: "Import history",
+    title: "Import Retype history",
+  });
+  if (!targets || targets.length === 0) {
+    return;
+  }
+
+  try {
+    const bytes = await vscode.workspace.fs.readFile(targets[0]!);
+    const text = new TextDecoder().decode(bytes);
+    const result = await importHistory(context, text);
+
+    if (!result) {
+      void vscode.window.showErrorMessage(
+        "Retype could not read that file. Choose a JSON exported by Retype: Export History.",
+      );
+      return;
+    }
+
+    void vscode.window.showInformationMessage(
+      `Retype imported history. ${result.sessions} sessions kept${
+        result.skipped > 0 ? `, ${result.skipped} duplicate or overflow records skipped` : ""
+      }.`,
+    );
+    showStatsPanel(context);
+  } catch (error) {
+    void vscode.window.showErrorMessage(
+      `Retype could not import history: ${errorMessage(error)}`,
     );
   }
 }

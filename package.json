@@ -2,10 +2,18 @@
   "name": "retype",
   "displayName": "Retype",
   "description": "Retype AI-generated code by hand. Build understanding, one keystroke at a time.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "retype-dev",
   "license": "MIT",
   "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BalRpehh/retype.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BalRpehh/retype/issues"
+  },
+  "homepage": "https://github.com/BalRpehh/retype#readme",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -25,7 +33,8 @@
     "onCommand:retype.startFromClipboard",
     "onCommand:retype.startFromSelection",
     "onCommand:retype.showStats",
-    "onCommand:retype.exportHistory"
+    "onCommand:retype.exportHistory",
+    "onCommand:retype.importHistory"
   ],
   "contributes": {
     "commands": [
@@ -44,6 +53,10 @@
       {
         "command": "retype.exportHistory",
         "title": "Retype: Export History"
+      },
+      {
+        "command": "retype.importHistory",
+        "title": "Retype: Import History"
       }
     ],
     "menus": {
@@ -81,7 +94,7 @@
     "watch": "node esbuild.mjs --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "package": "vsce package --allow-missing-repository --out retype-0.1.0.vsix",
+    "package": "vsce package --allow-missing-repository --out retype-0.2.0.vsix",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
