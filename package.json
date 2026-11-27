@@ -3,7 +3,7 @@
   "displayName": "Retype",
   "description": "Retype AI-generated code by hand. Build understanding, one keystroke at a time.",
   "version": "0.2.0",
-  "publisher": "retype-dev",
+  "publisher": "BalRpehh",
   "license": "MIT",
   "icon": "media/icon.png",
   "repository": {
@@ -13,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/BalRpehh/retype/issues"
   },
-  "homepage": "https://github.com/BalRpehh/retype#readme",
+  "homepage": "https://retype-landing.vercel.app",
   "engines": {
     "vscode": "^1.90.0"
   },

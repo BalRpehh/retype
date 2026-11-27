@@ -13,6 +13,8 @@ Retype turns a code snippet into a typing arena inside VS Code. Copy code from a
 
 No account. No server. No telemetry.
 
+Landing page: **https://retype-landing.vercel.app**
+
 ![Retype typing arena](media/arena-dark.png)
 
 ## Why
@@ -169,7 +171,7 @@ The `media/` folder also contains reference captures: `arena-dark.png`, `result-
 - The target never keeps a trailing newline or blank lines at its edges.
 - Syntax highlighting uses the common highlight.js bundle plus a small set of extra grammars. Languages outside that set fall back to plain text.
 - History is local to the current VS Code profile/workspace storage and capped at 500 sessions. Use **Retype: Export History** / **Retype: Import History** for manual JSON backup and restore.
-- The publisher id `retype-dev` is a placeholder for local packaging.
+- The publisher id is `BalRpehh`; a Marketplace publisher with that id is required before publishing.
 - All UI copy is in English.
 
 ## License

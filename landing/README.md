@@ -2,6 +2,8 @@
 
 A dependency-free static marketing page for the Retype VS Code extension. It is designed to be deployed on Vercel with **Root Directory** set to `landing`.
 
+Live site: **https://retype-landing.vercel.app**
+
 ## Files
 
 ```text
