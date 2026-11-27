@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101211">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Retype turns AI-generated code into a typing session inside VS Code. Read every line, type every character, and actually understand what you ship. Local only, no account, no telemetry.">
+  <meta property="og:title" content="Retype — Stop pasting. Start retyping.">
+  <meta property="og:description" content="A VS Code extension that makes you retype AI-generated code by hand. Live WPM, accuracy, local streaks, and zero telemetry.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/arena-dark.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Retype — Stop pasting. Start retyping.">
+  <meta name="twitter:description" content="Retype AI-generated code by hand inside VS Code. Local only, no account, no telemetry.">
+  <title>Retype — Stop pasting. Start retyping.</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Retype home">
+        <img class="brand-icon" src="assets/icon.png" alt="" width="32" height="32">
+        <span class="brand-name">Retype</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        Menu
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="#why">Why Retype</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="downloads/retype-0.1.0.vsix" download>Download VSIX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> VS Code extension · local only</p>
+          <h1>Stop pasting.<br><span class="accent-text">Start retyping.</span></h1>
+          <p class="hero-lede">
+            Retype turns AI-generated code into a typing session. Read every line,
+            type every character, and actually understand what you ship.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="downloads/retype-0.1.0.vsix" download>
+              Download the VSIX
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a class="button button-ghost" href="#how-it-works">See how it works</a>
+          </div>
+
+          <p class="hero-meta">VS Code 1.90+ · Windows, macOS, Linux · No account needed</p>
+
+          <dl class="hero-facts">
+            <div>
+              <dt>Account</dt>
+              <dd>None</dd>
+            </div>
+            <div>
+              <dt>Server</dt>
+              <dd>None</dd>
+            </div>
+            <div>
+              <dt>Telemetry</dt>
+              <dd>None</dd>
+            </div>
+            <div>
+              <dt>History</dt>
+              <dd>Local</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="demo-window" role="img" aria-label="Animated preview of the Retype typing arena, showing code being typed with live WPM, accuracy, and time metrics.">
+            <div class="demo-titlebar">
+              <div class="demo-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="demo-title"><span class="demo-title-mark">R</span> Retype <span class="demo-title-divider">/</span> Typing arena</div>
+              <div class="demo-live"><span aria-hidden="true"></span> Live preview</div>
+            </div>
+
+            <div class="demo-metrics">
+              <div class="demo-metric"><span>WPM</span><strong id="demo-wpm">0</strong></div>
+              <div class="demo-metric"><span>Accuracy</span><strong id="demo-accuracy">100%</strong></div>
+              <div class="demo-metric"><span>Time</span><strong id="demo-time">0:00</strong></div>
+              <div class="demo-metric demo-metric-end"><span>Progress</span><strong id="demo-progress-label">0 / 0</strong></div>
+            </div>
+
+            <div class="demo-progress" aria-hidden="true"><span id="demo-progress-fill"></span></div>
+
+            <div class="demo-code-wrap">
+              <div id="demo-code" class="demo-code" aria-hidden="true"></div>
+            </div>
+
+            <div class="demo-statusbar">
+              <span class="demo-badge">TypeScript</span>
+              <span class="demo-status-item"><span class="status-dot" aria-hidden="true"></span> Paste blocked</span>
+              <span class="demo-status-spacer"></span>
+              <span class="demo-status-item"><kbd>Esc</kbd> pause</span>
+            </div>
+          </div>
+          <p class="demo-caption">Animated preview. Your real session runs inside VS Code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="section why-section">
+      <div class="shell">
+        <div class="section-heading">
+          <p class="eyebrow">Why retype?</p>
+          <h2>Copy-paste gets the code into your file.<br><span class="muted-text">Typing gets it into your head.</span></h2>
+          <p class="section-lede">
+            AI assistants are very good at producing plausible code. That is exactly
+            why skimming is not enough. Retype adds a small, deliberate friction:
+            your hands have to follow every token before you move on.
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <p class="compare-label">The default loop</p>
+            <ol class="compare-list">
+              <li><span>01</span> Paste the answer.</li>
+              <li><span>02</span> Skim the diff.</li>
+              <li><span>03</span> Hope the tests catch it.</li>
+            </ol>
+            <p class="compare-foot">Fast to ship. Easy to misunderstand.</p>
+          </article>
+
+          <article class="compare-card compare-card-accent">
+            <p class="compare-label">The Retype loop</p>
+            <ol class="compare-list">
+              <li><span>01</span> Read the snippet.</li>
+              <li><span>02</span> Type it, character by character.</li>
+              <li><span>03</span> Save the clean code and keep the understanding.</li>
+            </ol>
+            <p class="compare-foot">A little slower. A lot more yours.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="shell">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">What is inside</p>
+            <h2>Small extension. Focused practice.</h2>
+          </div>
+          <p class="section-aside">
+            Everything runs inside the editor you already use. No new tab, no account,
+            no browser detour.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg>
+            </span>
+            <h3>Start from clipboard or selection</h3>
+            <p>Copy a snippet from your AI chat, or select code in an editor. Retype handles the rest, including the language.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 10 12 4 17"/><polyline points="12 7 18 12 12 17"/><path d="M20 7v10"/></svg>
+            </span>
+            <h3>Lenient by design</h3>
+            <p>A wrong key turns red, but the cursor keeps moving. Backspace fixes it. You finish the session instead of fighting a fail state.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg>
+            </span>
+            <h3>Target-aware indentation</h3>
+            <p>Press Tab to skip the target's indent. Press Enter and Retype can skip the next line's leading whitespace for you.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l3-4 3 2 4-6"/></svg>
+            </span>
+            <h3>Live, honest metrics</h3>
+            <p>WPM, accuracy, errors, and time update as you type. Pauses are excluded. Erased mistakes still count against accuracy.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.6-.6z"/></svg>
+            </span>
+            <h3>Local history and streaks</h3>
+            <p>Every finished session is kept in VS Code's global state. Watch your streak, best speed, and 14-day activity build up.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 4.5-3.4 7.6-8 9-4.6-1.4-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <h3>Private by default</h3>
+            <p>No account, server, telemetry, or CDN. Highlighting is bundled locally and the webview runs under a strict CSP.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section how-section">
+      <div class="shell">
+        <div class="section-heading">
+          <p class="eyebrow">How it works</p>
+          <h2>From AI chat to your own fingers.</h2>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step-number">01</span>
+            <div>
+              <h3>Copy the snippet</h3>
+              <p>Grab code from any AI chat, a README, or an existing file. Markdown fences are understood, including the language tag.</p>
+            </div>
+            <code class="step-code">```typescript</code>
+          </li>
+          <li class="step">
+            <span class="step-number">02</span>
+            <div>
+              <h3>Open the arena</h3>
+              <p>Run <strong>Retype: Start from Clipboard</strong> from the Command Palette, or right-click selected code and choose <strong>Start from Selection</strong>.</p>
+            </div>
+            <code class="step-code">Ctrl+Shift+P</code>
+          </li>
+          <li class="step">
+            <span class="step-number">03</span>
+            <div>
+              <h3>Type it yourself</h3>
+              <p>Finish the last character, review your speed and accuracy, then save the clean target code or run it again.</p>
+            </div>
+            <code class="step-code">Retype: Show Stats</code>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section rules-section">
+      <div class="shell rules-grid">
+        <div class="rules-copy">
+          <p class="eyebrow">No fail state</p>
+          <h2>Lenient by default.<br><span class="muted-text">Serious about focus.</span></h2>
+          <p class="section-lede">
+            Retype is a practice tool, not an exam. The goal is to keep your attention
+            on the code, not to punish a stray key. Every session ends at the end of
+            the target, no matter how many red marks you collected along the way.
+          </p>
+          <p class="rules-note">Paste and drag-and-drop are blocked inside the arena. That is the one rule.</p>
+        </div>
+
+        <div class="rules-panel">
+          <div class="rules-panel-head">
+            <span class="rules-panel-dot" aria-hidden="true"></span>
+            <span>arena rules</span>
+            <span class="rules-panel-meta">v0.1.0</span>
+          </div>
+          <ul class="rule-list">
+            <li><kbd>Any key</kbd><span>Wrong characters turn red. The cursor advances.</span></li>
+            <li><kbd>Backspace</kbd><span>Move back and fix it. The erased mistake still counts.</span></li>
+            <li><kbd>Enter</kbd><span>New line. Auto-skip the next line's indentation.</span></li>
+            <li><kbd>Tab</kbd><span>Skip the target's current run of spaces or tabs.</span></li>
+            <li><kbd>Esc</kbd><span>Pause. The timer stops until you resume.</span></li>
+          </ul>
+          <div class="rules-footer">
+            <span><span class="status-dot" aria-hidden="true"></span> Session ends at the target end</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="section stats-section">
+      <div class="shell stats-grid">
+        <div class="stats-copy">
+          <p class="eyebrow">Progress, not vibes</p>
+          <h2>See the habit build up.</h2>
+          <p class="section-lede">
+            Retype keeps a local record of every completed session. The stats
+            dashboard turns that record into a streak, a speed benchmark, and a
+            14-day activity chart.
+          </p>
+
+          <ul class="check-list">
+            <li>Current and longest daily streak, based on your local calendar.</li>
+            <li>Best WPM, average accuracy, total time, and total characters.</li>
+            <li>Daily activity for the last 14 days and your latest 20 sessions.</li>
+            <li>Up to 500 sessions stored in VS Code global state.</li>
+          </ul>
+
+          <p class="stats-note">No sync. No leaderboard. Just your own progress, on your own machine.</p>
+        </div>
+
+        <figure class="screenshot-frame">
+          <div class="screenshot-chrome" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <em>Retype: Stats</em>
+          </div>
+          <img src="assets/stats-dark.png" alt="Retype stats dashboard showing a five-day streak, best WPM, average accuracy, a 14-day activity chart, and a recent sessions table." width="1440" height="1100" loading="lazy">
+          <figcaption>Local history, presented without a single network request.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="metrics" class="section metrics-section">
+      <div class="shell">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">Metrics with rules</p>
+            <h2>Speed you can actually trust.</h2>
+          </div>
+          <p class="section-aside">
+            The formulas are deliberately simple and the denominators are honest.
+            No hidden corrections, no vanity numbers.
+          </p>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <p class="metric-formula">correct chars ÷ 5 ÷ minutes</p>
+            <h3>Words per minute</h3>
+            <p>Only characters that are currently correct count. Auto-skipped indentation counts as correct characters.</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-formula">correct keystrokes ÷ all character keystrokes</p>
+            <h3>Accuracy</h3>
+            <p>Erased characters stay in the denominator. Fixing a mistake does not erase it from your accuracy.</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-formula">first key → last character − paused time</p>
+            <h3>Pause-aware timer</h3>
+            <p>The clock starts on your first keystroke, stops at completion, and excludes every paused second.</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-formula">wrong character keystrokes</p>
+            <h3>Errors</h3>
+            <p>Every character keystroke that missed the target is counted. Backspace is tracked separately.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section privacy-section">
+      <div class="shell privacy-grid">
+        <div class="privacy-copy">
+          <p class="eyebrow">Private by construction</p>
+          <h2>Your code never leaves the editor.</h2>
+          <p class="section-lede">
+            Retype does not have a backend to send anything to. There is no login,
+            no analytics, no crash reporting, and no remote font or script. The
+            extension works offline.
+          </p>
+          <p class="privacy-note">
+            Syntax highlighting is bundled with highlight.js. Both webviews use a
+            strict nonce-based Content Security Policy and VS Code theme variables.
+          </p>
+        </div>
+
+        <div class="privacy-panel" aria-label="Privacy facts">
+          <div class="privacy-line"><span>storage</span><strong>vscode.globalState</strong></div>
+          <div class="privacy-line"><span>network</span><strong>none</strong></div>
+          <div class="privacy-line"><span>account</span><strong>none</strong></div>
+          <div class="privacy-line"><span>telemetry</span><strong>none</strong></div>
+          <div class="privacy-line"><span>tracking</span><strong>none</strong></div>
+          <div class="privacy-line privacy-line-muted"><span>sync</span><strong>local only</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section install-section">
+      <div class="shell install-grid">
+        <div>
+          <p class="eyebrow">Install</p>
+          <h2>Thirty seconds to your first session.</h2>
+          <p class="section-lede">
+            Version 0.1.0 is distributed as a VSIX. Download it, install it with
+            the command below, and open a snippet from your clipboard.
+          </p>
+
+          <div class="install-actions">
+            <a class="button button-primary button-large" href="downloads/retype-0.1.0.vsix" download>
+              Download retype-0.1.0.vsix
+              <span aria-hidden="true">↓</span>
+            </a>
+            <span class="install-size">97 KB · VS Code 1.90+</span>
+          </div>
+
+          <div class="command-box">
+            <code id="install-command">code --install-extension retype-0.1.0.vsix</code>
+            <button class="copy-button" type="button" data-copy-target="install-command">Copy</button>
+          </div>
+
+          <ol class="install-steps">
+            <li><span>1</span> Download the VSIX file.</li>
+            <li><span>2</span> Run the command above, or use <strong>Extensions → … → Install from VSIX…</strong>.</li>
+            <li><span>3</span> Copy a snippet and run <strong>Retype: Start from Clipboard</strong>.</li>
+          </ol>
+        </div>
+
+        <aside class="install-card">
+          <p class="install-card-label">First session checklist</p>
+          <ul>
+            <li><span aria-hidden="true">01</span> A code snippet in your clipboard</li>
+            <li><span aria-hidden="true">02</span> The Command Palette open</li>
+            <li><span aria-hidden="true">03</span> Five quiet minutes</li>
+          </ul>
+          <p class="install-card-note">The extension does the rest. Paste stays blocked.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="faq" class="section faq-section">
+      <div class="shell faq-grid">
+        <div class="faq-copy">
+          <p class="eyebrow">Questions</p>
+          <h2>The short answers.</h2>
+          <p class="section-lede">Retype is intentionally small. If something is not here, the README has the details.</p>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary>Is this a strict typing test?</summary>
+            <p>No. Retype is lenient: wrong characters are marked but the cursor advances, Backspace fixes them, and the session ends when you reach the end of the target. There is no strict mode.</p>
+          </details>
+          <details>
+            <summary>Does my code get sent anywhere?</summary>
+            <p>No. Retype has no backend, no account, no telemetry, and no network requests. Sessions are stored in VS Code's extension global state on your machine.</p>
+          </details>
+          <details>
+            <summary>Which languages are supported?</summary>
+            <p>Any language highlight.js understands. Retype reads the first token of a markdown fence, handles common aliases such as <code>js</code>, <code>py</code>, and <code>ts</code>, and falls back to plain text when there is no language hint.</p>
+          </details>
+          <details>
+            <summary>Can I paste into the arena?</summary>
+            <p>No, and that is deliberate. Paste, Ctrl/Cmd+V, and drag-and-drop are blocked while a session is active. The point is to type the code yourself.</p>
+          </details>
+          <details>
+            <summary>Where is my history stored?</summary>
+            <p>In VS Code's extension global state, capped at 500 sessions. The stats dashboard shows the latest 20 and a 14-day activity view. There is no cloud sync, but <strong>Retype: Export History</strong> writes a local JSON backup.</p>
+          </details>
+          <details>
+            <summary>Does it work offline?</summary>
+            <p>Yes. The extension bundles its syntax highlighter locally and makes no CDN or network requests. The landing page is a separate static site.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="shell closing-inner">
+        <p class="eyebrow">One keystroke at a time</p>
+        <h2>Understand the code<br><span class="accent-text">you ship.</span></h2>
+        <p>Download the VSIX, open a snippet, and see what a deliberate typing session feels like.</p>
+        <a class="button button-primary button-large" href="downloads/retype-0.1.0.vsix" download>
+          Download Retype 0.1.0
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Retype home">
+          <img class="brand-icon" src="assets/icon.png" alt="" width="28" height="28">
+          <span class="brand-name">Retype</span>
+        </a>
+        <p>Retype AI-generated code by hand. Build understanding, one keystroke at a time.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="LICENSE.txt">MIT License</a>
+        <a href="downloads/retype-0.1.0.vsix" download>Download</a>
+      </nav>
+
+      <div class="footer-meta">
+        <p>No account. No server. No telemetry.</p>
+        <p>© 2026 Retype contributors. Not affiliated with any AI vendor.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

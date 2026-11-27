@@ -1,0 +1,7 @@
+node_modules/
+dist/
+/*.vsix
+!landing/downloads/*.vsix
+landing/.vercel/
+.DS_Store
+Thumbs.db

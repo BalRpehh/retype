@@ -1,0 +1,96 @@
+{
+  "name": "retype",
+  "displayName": "Retype",
+  "description": "Retype AI-generated code by hand. Build understanding, one keystroke at a time.",
+  "version": "0.1.0",
+  "publisher": "retype-dev",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "typing",
+    "learning",
+    "practice",
+    "code",
+    "ai"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onCommand:retype.startFromClipboard",
+    "onCommand:retype.startFromSelection",
+    "onCommand:retype.showStats",
+    "onCommand:retype.exportHistory"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "retype.startFromClipboard",
+        "title": "Retype: Start from Clipboard"
+      },
+      {
+        "command": "retype.startFromSelection",
+        "title": "Retype: Start from Selection"
+      },
+      {
+        "command": "retype.showStats",
+        "title": "Retype: Show Stats"
+      },
+      {
+        "command": "retype.exportHistory",
+        "title": "Retype: Export History"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "retype.startFromSelection",
+          "when": "editorHasSelection",
+          "group": "navigation@20"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Retype",
+      "properties": {
+        "retype.autoSkipIndent": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Automatically skip the target line's leading indentation after pressing Enter."
+        },
+        "retype.maxChars": {
+          "type": "number",
+          "default": 8000,
+          "minimum": 100,
+          "maximum": 200000,
+          "scope": "window",
+          "description": "Warn before starting when the cleaned code is longer than this many characters."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package --allow-missing-repository --out retype-0.1.0.vsix",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.2",
+    "highlight.js": "^11.11.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

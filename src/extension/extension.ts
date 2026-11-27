@@ -1,0 +1,10 @@
+import type * as vscode from "vscode";
+import { registerCommands } from "./commands";
+
+export function activate(context: vscode.ExtensionContext): void {
+  registerCommands(context);
+}
+
+export function deactivate(): void {
+  // Panels and commands are disposed through the extension context.
+}
